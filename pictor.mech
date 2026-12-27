@@ -61,6 +61,7 @@ Cogitator PictorWindow {
     inputValues: Registry<String>;
 
     Rite setColors(bgColor: String, textColor: String) -> Void {
+        Anoint;
         Invoke Registry_Push(Self::elements, "STYLE_BG:" + bgColor);
         Invoke Registry_Push(Self::elements, "STYLE_FG:" + textColor);
         Yield;
@@ -77,7 +78,7 @@ Cogitator PictorWindow {
         Invoke Registry_Push(Self::elements, "STYLE_FONT:" + fontName + ":" + sizeText);
         Yield;
     }
-Anoint;
+
     Rite addLabel(text: String) -> Void {
         Invoke Registry_Push(Self::elements, "LABEL:" + text);
         Yield;
@@ -94,6 +95,7 @@ Anoint;
     }
 
     Rite show() -> String {
+        Anoint;
         Salvage emptyKeys: Registry<String> = [];
         Salvage emptyVals: Registry<String> = [];
         Modify Self::inputKeys = emptyKeys;
@@ -158,8 +160,9 @@ Anoint;
         Yield "";
     }
 }
-Anoint;
+
 Rite Pictor_Create(title: String, w: Number, h: Number) -> PictorWindow {
+    Anoint;
     Salvage win: PictorWindow = Forge PictorWindow(title, w, h, [], [], []);
     Yield win;
 }
