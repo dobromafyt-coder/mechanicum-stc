@@ -7,21 +7,12 @@ Scholia:  trigonometry, geometry, progressions, and equations.
 Scholia:  Summon with: Summon STC "forge_math";
 Scholia: ============================================================
 
-
-Scholia: ============================================================
-Scholia:  1. SACRED CONSTANTS
-Scholia: ============================================================
-
+Scholia: 1. SACRED CONSTANTS
 Salvage FORGE_PI: Number = 3.1415926535;
 Salvage FORGE_E: Number = 2.7182818284;
 Salvage GOLDEN_RATIO: Number = 1.6180339887;
 
-
-Scholia: ============================================================
-Scholia:  2. BASIC ALGEBRA & UTILITIES
-Scholia: ============================================================
-
-Scholia: Returns the absolute value |x|
+Scholia: 2. BASIC ALGEBRA & UTILITIES
 Rite abs(x: Number) -> Number {
     Decree (x < 0) {
         Yield -x;
@@ -30,7 +21,6 @@ Rite abs(x: Number) -> Number {
     }
 }
 
-Scholia: Returns the greater of two numbers
 Rite maxOfTwo(a: Number, b: Number) -> Number {
     Decree (a >= b) {
         Yield a;
@@ -39,7 +29,6 @@ Rite maxOfTwo(a: Number, b: Number) -> Number {
     }
 }
 
-Scholia: Returns the lesser of two numbers
 Rite minOfTwo(a: Number, b: Number) -> Number {
     Decree (a <= b) {
         Yield a;
@@ -48,7 +37,6 @@ Rite minOfTwo(a: Number, b: Number) -> Number {
     }
 }
 
-Scholia: Constrains val within the closed interval [minVal, maxVal]
 Rite clamp(val: Number, minVal: Number, maxVal: Number) -> Number {
     Decree (val < minVal) {
         Yield minVal;
@@ -59,25 +47,23 @@ Rite clamp(val: Number, minVal: Number, maxVal: Number) -> Number {
     }
 }
 
-Scholia: Returns x squared (x * x)
 Rite square(x: Number) -> Number {
     Yield x * x;
 }
 
-Scholia: Returns x cubed (x * x * x)
 Rite cube(x: Number) -> Number {
     Yield x * x * x;
 }
 
-Scholia: Raises base to a non-negative integer exponent via Cycle
 Rite power(base: Number, exp: Number) -> Number {
+    Anoint;
     Decree (exp <= 0) {
         Yield 1;
     }
 
     Salvage result: Number = 1;
     Salvage i: Number = 0;
-Anoint;
+
     Cycle (i < exp) {
         Modify result = result * base;
         Modify i = i + 1;
@@ -86,8 +72,6 @@ Anoint;
     Yield result;
 }
 
-Scholia: Approximates the square root of x via Newton-Raphson (20 iterations)
-Scholia: Returns 0 for negative or zero inputs to preserve arithmetic purity
 Rite sqrt(x: Number) -> Number {
     Decree (x <= 0) {
         Yield 0;
@@ -107,12 +91,7 @@ Rite sqrt(x: Number) -> Number {
     Yield guess;
 }
 
-
-Scholia: ============================================================
-Scholia:  3. COMBINATORICS & NUMBER THEORY
-Scholia: ============================================================
-
-Scholia: Computes n! for non-negative integers via Cycle
+Scholia: 3. COMBINATORICS & NUMBER THEORY
 Rite factorial(n: Number) -> Number {
     Decree (n <= 1) {
         Yield 1;
@@ -129,9 +108,8 @@ Rite factorial(n: Number) -> Number {
     Yield result;
 }
 
-Scholia: Computes remainder of a / b without division-by-zero heresy
-Scholia: Alternates canonical litanies to sustain long-running reductions
 Rite mod(a: Number, b: Number) -> Number {
+    Anoint;
     Salvage divisor: Number = Invoke abs(b);
     Decree (divisor < 0.0000000001) {
         Yield 0;
@@ -151,7 +129,7 @@ Rite mod(a: Number, b: Number) -> Number {
             Modify toggle = True;
         }
     }
-Anoint;
+
     Decree (a < 0) {
         Yield -rem;
     } Otherwise {
@@ -159,13 +137,11 @@ Anoint;
     }
 }
 
-Scholia: Returns True if n is evenly divisible by 2
 Rite isEven(n: Number) -> Logic {
     Salvage remainder: Number = Invoke mod(n, 2);
     Yield remainder == 0;
 }
 
-Scholia: Computes Greatest Common Divisor using the Euclidean algorithm
 Rite gcd(a: Number, b: Number) -> Number {
     Salvage x: Number = Invoke abs(a);
     Salvage y: Number = Invoke abs(b);
@@ -180,23 +156,17 @@ Rite gcd(a: Number, b: Number) -> Number {
     Yield x;
 }
 
-
-Scholia: ============================================================
-Scholia:  4. TRIGONOMETRY (TAYLOR SERIES)
-Scholia: ============================================================
-
-Scholia: Converts degrees to radians
+Scholia: 4. TRIGONOMETRY (TAYLOR SERIES)
 Rite degToRad(deg: Number) -> Number {
     Yield deg * FORGE_PI / 180;
 }
 
-Scholia: Converts radians to degrees
 Rite radToDeg(rad: Number) -> Number {
     Yield rad * 180 / FORGE_PI;
 }
 
-Scholia: Reduces any angle in radians into the canonical range [-FORGE_PI, FORGE_PI]
 Rite normalizeAngle(rad: Number) -> Number {
+    Anoint;
     Salvage twoPi: Number = 2 * FORGE_PI;
     Salvage angle: Number = rad;
     Salvage toggle: Logic = True;
@@ -224,11 +194,10 @@ Rite normalizeAngle(rad: Number) -> Number {
             Modify toggle = True;
         }
     }
-Anoint;
+
     Yield angle;
 }
 
-Scholia: Approximates sin(rad) via an 8-iteration Taylor series recurrence
 Rite sin(rad: Number) -> Number {
     Salvage x: Number = Invoke normalizeAngle(rad);
     Salvage term: Number = x;
@@ -245,7 +214,6 @@ Rite sin(rad: Number) -> Number {
     Yield sum;
 }
 
-Scholia: Approximates cos(rad) via an 8-iteration Taylor series recurrence
 Rite cos(rad: Number) -> Number {
     Salvage x: Number = Invoke normalizeAngle(rad);
     Salvage term: Number = 1;
@@ -258,12 +226,12 @@ Rite cos(rad: Number) -> Number {
         Modify sum = sum + term;
         Modify n = n + 1;
     }
-Anoint;
+
     Yield sum;
 }
 
-Scholia: Computes tan(rad) = sin(rad) / cos(rad) with asymptote protection
 Rite tan(rad: Number) -> Number {
+    Anoint;
     Salvage s: Number = Invoke sin(rad);
     Salvage c: Number = Invoke cos(rad);
 
@@ -274,12 +242,7 @@ Rite tan(rad: Number) -> Number {
     }
 }
 
-
-Scholia: ============================================================
-Scholia:  5. GEOMETRY & VECTORS
-Scholia: ============================================================
-
-Scholia: Area of a circle given radius r
+Scholia: 5. GEOMETRY & VECTORS
 Rite circleArea(r: Number) -> Number {
     Decree (r <= 0) {
         Yield 0;
@@ -288,7 +251,6 @@ Rite circleArea(r: Number) -> Number {
     }
 }
 
-Scholia: Circumference of a circle given radius r
 Rite circleCircumference(r: Number) -> Number {
     Decree (r <= 0) {
         Yield 0;
@@ -296,13 +258,11 @@ Rite circleCircumference(r: Number) -> Number {
         Yield 2 * FORGE_PI * r;
     }
 }
-Anoint;
-Scholia: Area of a triangle given base and height
+
 Rite triangleArea(base: Number, height: Number) -> Number {
     Yield 0.5 * base * height;
 }
 
-Scholia: Area of a triangle via Heron's formula given sides a, b, c
 Rite heronArea(a: Number, b: Number, c: Number) -> Number {
     Salvage s: Number = (a + b + c) * 0.5;
     Salvage radicand: Number = s * (s - a) * (s - b) * (s - c);
@@ -314,17 +274,14 @@ Rite heronArea(a: Number, b: Number, c: Number) -> Number {
     }
 }
 
-Scholia: Pythagorean hypotenuse sqrt(a^2 + b^2)
 Rite hypotenuse(a: Number, b: Number) -> Number {
     Yield Invoke sqrt(Invoke square(a) + Invoke square(b));
 }
 
-Scholia: Euclidean distance between points (x1, y1) and (x2, y2)
 Rite distance2D(x1: Number, y1: Number, x2: Number, y2: Number) -> Number {
     Yield Invoke hypotenuse(x2 - x1, y2 - y1);
 }
 
-Scholia: Volume of a sphere given radius r
 Rite sphereVolume(r: Number) -> Number {
     Decree (r <= 0) {
         Yield 0;
@@ -332,9 +289,9 @@ Rite sphereVolume(r: Number) -> Number {
         Yield (4 / 3) * FORGE_PI * Invoke cube(r);
     }
 }
-Anoint;
-Scholia: Volume of a cylinder given radius r and height h
+
 Rite cylinderVolume(r: Number, h: Number) -> Number {
+    Anoint;
     Decree (r <= 0) {
         Yield 0;
     }
@@ -344,12 +301,7 @@ Rite cylinderVolume(r: Number, h: Number) -> Number {
     Yield Invoke circleArea(r) * h;
 }
 
-
-Scholia: ============================================================
-Scholia:  6. PROGRESSIONS, PERCENTAGES & EQUATIONS
-Scholia: ============================================================
-
-Scholia: Computes what percentage part represents of total
+Scholia: 6. PROGRESSIONS, PERCENTAGES & EQUATIONS
 Rite percentOf(part: Number, total: Number) -> Number {
     Decree (Invoke abs(total) < 0.0000000001) {
         Yield 0;
@@ -358,17 +310,14 @@ Rite percentOf(part: Number, total: Number) -> Number {
     }
 }
 
-Scholia: Linear interpolation between a and b using factor t
 Rite lerp(a: Number, b: Number, t: Number) -> Number {
     Yield a + (b - a) * t;
 }
 
-Scholia: Sum of an arithmetic progression given first term, last term, and count
 Rite arithProgressionSum(first: Number, last: Number, count: Number) -> Number {
     Yield (first + last) * count * 0.5;
 }
-Anoint;
-Scholia: Solves ax^2 + bx + c = 0 and proclaims the roots via Vox
+
 Rite solveQuadratic(a: Number, b: Number, c: Number) -> Void {
     Decree (Invoke abs(a) < 0.0000000001) {
         Decree (Invoke abs(b) < 0.0000000001) {
