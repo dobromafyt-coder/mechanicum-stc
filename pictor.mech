@@ -1,0 +1,102 @@
+Praise Omnissiah;
+
+Scholia: ============================================================
+Scholia:  PICTOR — Native Windows Forms GUI Library for Mechanicum
+Scholia:  Summon with: Summon STC "pictor";
+Scholia: ============================================================
+
+Cogitator PictorWindow {
+    title: String;
+    width: Number;
+    height: Number;
+    elements: Registry<String>;
+    inputKeys: Registry<String>;
+    inputValues: Registry<String>;
+
+    Rite addLabel(text: String) -> Void {
+        Invoke Registry_Push(Self::elements, "LABEL:" + text);
+        Yield;
+    }
+
+    Rite addInput(id: String, placeholder: String) -> Void {
+        Invoke Registry_Push(Self::elements, "INPUT:" + id + ":" + placeholder);
+        Yield;
+    }
+
+    Rite addButton(label: String, id: String) -> Void {
+        Invoke Registry_Push(Self::elements, "BUTTON:" + label + ":" + id);
+        Yield;
+    }
+
+    Rite show() -> String {
+        Salvage emptyKeys: Registry<String> = [];
+        Salvage emptyVals: Registry<String> = [];
+        Modify Self::inputKeys = emptyKeys;
+        Modify Self::inputValues = emptyVals;
+
+        Salvage raw: String = Invoke Pictor_RenderWindow(
+            Self::title,
+            Self::width,
+            Self::height,
+            Self::elements
+        );
+
+        Decree (raw == "CLOSED") {
+            Yield "CLOSED";
+        }
+
+        Salvage parts: Registry<String> = Invoke Scriptorium_Split(raw, "|");
+        Salvage partCount: Number = Invoke Registry_Length(parts);
+
+        Decree (partCount == 0) {
+            Yield "CLOSED";
+        }
+
+        Salvage clickedId: String = parts[0];
+        Salvage i: Number = 1;
+
+        Cycle (i < partCount) {
+            Salvage pair: Registry<String> = Invoke Scriptorium_Split(parts[i], "=");
+            Salvage pairLen: Number = Invoke Registry_Length(pair);
+
+            Decree (pairLen >= 2) {
+                Salvage key: String = pair[0];
+                Salvage val: String = pair[1];
+                Salvage j: Number = 2;
+
+                Cycle (j < pairLen) {
+                    Modify val = val + "=" + pair[j];
+                    Modify j = j + 1;
+                }
+
+                Invoke Registry_Push(Self::inputKeys, key);
+                Invoke Registry_Push(Self::inputValues, val);
+            }
+
+            Modify i = i + 1;
+        }
+
+        Yield clickedId;
+    }
+
+    Rite getInput(id: String) -> String {
+        Salvage count: Number = Invoke Registry_Length(Self::inputKeys);
+        Salvage i: Number = 0;
+
+        Cycle (i < count) {
+            Decree (Self::inputKeys[i] == id) {
+                Yield Self::inputValues[i];
+            }
+            Modify i = i + 1;
+        }
+
+        Yield "";
+    }
+}
+
+Rite Pictor_Create(title: String, w: Number, h: Number) -> PictorWindow {
+    Salvage win: PictorWindow = Forge PictorWindow(title, w, h, [], [], []);
+    Yield win;
+}
+
+Ave Deus Mechanicus;
