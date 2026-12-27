@@ -77,7 +77,7 @@ Rite power(base: Number, exp: Number) -> Number {
 
     Salvage result: Number = 1;
     Salvage i: Number = 0;
-
+Anoint;
     Cycle (i < exp) {
         Modify result = result * base;
         Modify i = i + 1;
@@ -151,7 +151,7 @@ Rite mod(a: Number, b: Number) -> Number {
             Modify toggle = True;
         }
     }
-
+Anoint;
     Decree (a < 0) {
         Yield -rem;
     } Otherwise {
@@ -224,7 +224,7 @@ Rite normalizeAngle(rad: Number) -> Number {
             Modify toggle = True;
         }
     }
-
+Anoint;
     Yield angle;
 }
 
@@ -258,7 +258,7 @@ Rite cos(rad: Number) -> Number {
         Modify sum = sum + term;
         Modify n = n + 1;
     }
-
+Anoint;
     Yield sum;
 }
 
@@ -296,7 +296,7 @@ Rite circleCircumference(r: Number) -> Number {
         Yield 2 * FORGE_PI * r;
     }
 }
-
+Anoint;
 Scholia: Area of a triangle given base and height
 Rite triangleArea(base: Number, height: Number) -> Number {
     Yield 0.5 * base * height;
@@ -332,7 +332,7 @@ Rite sphereVolume(r: Number) -> Number {
         Yield (4 / 3) * FORGE_PI * Invoke cube(r);
     }
 }
-
+Anoint;
 Scholia: Volume of a cylinder given radius r and height h
 Rite cylinderVolume(r: Number, h: Number) -> Number {
     Decree (r <= 0) {
@@ -367,7 +367,7 @@ Scholia: Sum of an arithmetic progression given first term, last term, and count
 Rite arithProgressionSum(first: Number, last: Number, count: Number) -> Number {
     Yield (first + last) * count * 0.5;
 }
-
+Anoint;
 Scholia: Solves ax^2 + bx + c = 0 and proclaims the roots via Vox
 Rite solveQuadratic(a: Number, b: Number, c: Number) -> Void {
     Decree (Invoke abs(a) < 0.0000000001) {
