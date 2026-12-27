@@ -2,8 +2,55 @@ Praise Omnissiah;
 
 Scholia: ============================================================
 Scholia:  PICTOR — Native Windows Forms GUI Library for Mechanicum
+Scholia:  Default appearance: pure standard Windows theme & fonts.
+Scholia:  Optional styling via setColors, setButtonColors, setFont.
 Scholia:  Summon with: Summon STC "pictor";
 Scholia: ============================================================
+
+Scholia: Helper rites to convert integer font size to String
+Rite pictorDigitToStr(d: Number) -> String {
+    Salvage digits: Registry<String> = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    Decree (d >= 0) {
+        Decree (d <= 9) {
+            Yield digits[d];
+        }
+    }
+    Yield "0";
+}
+
+Rite pictorIntToStr(n: Number) -> String {
+    Decree (n <= 0) {
+        Yield "0";
+    }
+
+    Salvage rem: Number = n;
+    Salvage revDigits: Registry<String> = [];
+
+    Cycle (rem >= 10) {
+        Salvage count: Number = 0;
+        Salvage temp: Number = rem;
+
+        Cycle (temp >= 10) {
+            Modify temp = temp - 10;
+            Modify count = count + 1;
+        }
+
+        Invoke Registry_Push(revDigits, Invoke pictorDigitToStr(temp));
+        Modify rem = count;
+    }
+
+    Invoke Registry_Push(revDigits, Invoke pictorDigitToStr(rem));
+
+    Salvage out: String = "";
+    Salvage idx: Number = Invoke Registry_Length(revDigits) - 1;
+
+    Cycle (idx >= 0) {
+        Modify out = out + revDigits[idx];
+        Modify idx = idx - 1;
+    }
+
+    Yield out;
+}
 
 Cogitator PictorWindow {
     title: String;
@@ -12,6 +59,24 @@ Cogitator PictorWindow {
     elements: Registry<String>;
     inputKeys: Registry<String>;
     inputValues: Registry<String>;
+
+    Rite setColors(bgColor: String, textColor: String) -> Void {
+        Invoke Registry_Push(Self::elements, "STYLE_BG:" + bgColor);
+        Invoke Registry_Push(Self::elements, "STYLE_FG:" + textColor);
+        Yield;
+    }
+
+    Rite setButtonColors(btnBg: String, btnText: String) -> Void {
+        Invoke Registry_Push(Self::elements, "STYLE_BTN_BG:" + btnBg);
+        Invoke Registry_Push(Self::elements, "STYLE_BTN_FG:" + btnText);
+        Yield;
+    }
+
+    Rite setFont(fontName: String, fontSize: Number) -> Void {
+        Salvage sizeText: String = Invoke pictorIntToStr(fontSize);
+        Invoke Registry_Push(Self::elements, "STYLE_FONT:" + fontName + ":" + sizeText);
+        Yield;
+    }
 
     Rite addLabel(text: String) -> Void {
         Invoke Registry_Push(Self::elements, "LABEL:" + text);
